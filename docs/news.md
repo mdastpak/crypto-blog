@@ -36,6 +36,7 @@ Sources are listed in a JSON file (`NEWS_SOURCES_FILE`, `sources.example.json`),
 - **Rate limits**: at least `HOST_MIN_INTERVAL_MS` (2 s) between two requests to one host from a node. A `429` or `503` with `Retry-After` is waited out. A failing source backs off, its interval doubled per failure in a row up to 6 hours.
 - **Limits**: a 15 s timeout and a 5 MB body limit per fetch, and at most 200 entries per feed.
 - **Attribution**: the original link and the source are always kept, and the original link is what any page shows.
+- **Egress**: redirects are followed manually, at most 3. A redirect from `https` to `http` is refused. The resolved IP of every redirect target is checked: loopback, private (RFC 1918), link-local, CGNAT (`100.64.0.0/10`), ULA (`fc00::/7`), and cloud metadata (`169.254.169.254`) addresses are refused. The same check is applied to the initial source URL unless `allowPrivate` is set (tests only). The custom Agent pins the resolved address for the connection, so DNS rebinding cannot bypass the check. robots.txt is checked for each redirect target's origin.
 
 ## What an item holds
 
