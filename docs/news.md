@@ -48,6 +48,16 @@ A feed host that is compromised or misconfigured must not be able to aim the wor
 - **Moved feeds.** When a feed answers with a permanent redirect (`301` or `308`), the worker logs `feed moved permanently` and records the target in `news_sources.moved_to`, so an operator can update the sources file. The note is cleared when the file's URL changes.
 - **The sources file** is checked at start-up: a feed URL that is an IP literal, or a name that resolves, to a non-public address stops the worker with an error naming every such source. A name that does not resolve at that moment is let through; each fetch checks it again.
 
+## Egress
+
+A feed host that is compromised or misconfigured must not be able to aim the worker at the internal network. So:
+
+- **Public addresses only.** Every request, the first and each redirect, goes only to a host whose addresses are all public. Refused: loopback (`127.0.0.0/8`, `::1`), private (RFC 1918, `fc00::/7`), link-local and cloud metadata (`169.254.0.0/16`, `fe80::/10`), CGNAT (`100.64.0.0/10`), unspecified, multicast, reserved, and documentation ranges, and IPv6 addresses that carry one of those IPv4 addresses (mapped, NAT64, 6to4). A name with one such address among public ones is refused too (`src/egress.ts`).
+- **No DNS rebinding.** On a direct node, the socket dials through a `lookup` that applies the same check, so the address checked is the address dialed: a name that resolves public first and private later does not reach the private address. Through `NEWS_HTTP_PROXY` the proxy resolves names; the worker still checks each host before the request, but the proxy should enforce its own egress rules.
+- **Redirects are followed by hand**, at most 3 for a feed (5 for robots.txt, as RFC 9309 asks). Each target is checked like the first URL: a public host, never from `https` down to `http`, and its own robots.txt. A refused redirect is an `error` of the source (`last_error`); a target disallowed by its robots.txt is `blocked`.
+- **Moved feeds.** When a feed answers with a permanent redirect (`301` or `308`), the worker logs `feed moved permanently` and records the target in `news_sources.moved_to`, so an operator can update the sources file. The note is cleared when the file's URL changes.
+- **The sources file** is checked at start-up: a feed URL that is an IP literal, or a name that resolves, to a non-public address stops the worker with an error naming every such source. A name that does not resolve at that moment is let through; each fetch checks it again.
+
 ## What an item holds
 
 | Step          | Rule                                                                                                                                                                          |
