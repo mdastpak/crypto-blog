@@ -23,6 +23,7 @@
     "overrides": {
       "cross-spawn": "7.1.1",
       "dompurify": "3.5.0",
+      "esbuild": "0.25.0",
       "happy-dom": "21.0.4",
       "minimatch": "11.0.8",
       "ws": "8.23.0"
