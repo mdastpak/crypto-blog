@@ -19,6 +19,11 @@
     "dev:cms": "pnpm --filter cms dev",
     "dev:news": "pnpm --filter news-worker dev"
   },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn": "7.1.1"
+    }
+  },
   "devDependencies": {
     "prettier": "3.9.10"
   }
